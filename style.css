@@ -115,3 +115,176 @@ ul.ing{padding-left:22px}ol li{margin:10px 0}
 .item{box-shadow:0 2px 8px rgba(214,51,108,.12)}
 input:focus,select:focus,textarea:focus{border-color:#e64980;outline:none}
 /* ===== CORES CLARAS — FIM ===== */
+
+
+/* =====================================================================
+   NATAL 2  —  tema de 01/10 a 31/12   (arquivo NOVO: não altera nenhum CSS antigo)
+   (versão do site de receitas)
+   Tudo aqui só vale quando o <html> tem a classe  n2-on  (o natal2.js põe ela sozinho).
+   As imagens vêm de  files/natal/  (o caminho está no topo do natal2.js)
+   ===================================================================== */
+
+/* [A] Variáveis. --n2-s é a escala do cenário (o JS calcula pela tela).
+       --n2-menu-w é a largura da faixa escura do menu, no tamanho do layout (1920x1080). */
+html{--n2-s:1;--n2-menu-w:0px}   /* este site não tem menu lateral; para ter a faixa escura à esquerda coloque 365px */
+
+/* [B] Cores do site neste tema. São as MESMAS variáveis do seu style.css
+       (--bg, --card, --tx, --mut, --ac, --acx, --hl, --hlx, --bd, --rd), só com valores de Natal. */
+html.n2-on{
+  --bg:#fff7ea;       /* fundo claro */
+  --card:#fffdf8;     /* cards, busca e botões de categoria */
+  --tx:#4a2a12;       /* texto principal (marrom escuro) */
+  --mut:#7a5a40;      /* texto de apoio */
+  --ac:#1f6b3a;       /* botões e categoria selecionada (verde natalino) */
+  --acx:#ffffff;      /* texto sobre a cor principal */
+  --hl:#f0b840;       /* etiqueta da categoria e faixa do card (dourado) */
+  --hlx:#3b2208;      /* texto da etiqueta */
+  --bd:#e2c9a0;       /* bordas */
+  background:#582d00;
+}
+/* tira o fundo antigo (corações) do body para o cenário aparecer */
+html.n2-on body{background:transparent !important}
+
+/* [B2] Painel do conteúdo: ESCURO, meio transparente e com o fundo borrado (vidro fosco).
+   O site continua normal (centralizado, 720px, a página rola); só o "papel" por trás mudou.
+   - mais transparente: diminua o .62 do background  |  mais borrado: aumente o blur(14px)
+   - margin-top deixa espaço para o festão no topo. */
+html.n2-on .w{
+  margin:calc(var(--n2-top-h,60px) + 6px) auto 26px;
+  background:rgba(26,12,3,.62);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  border:1px solid rgba(255,214,150,.28);
+  border-radius:14px;
+  box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,200,.12);
+  color:var(--tx);
+  /* cores do texto e dos cards neste painel escuro (mesmas variáveis do seu CSS) */
+  --tx:#fbeed2;--mut:#d3b88f;--card:rgba(255,240,215,.08);--bd:rgba(255,214,150,.30);
+  --ac:#f2c96b;--acx:#2b1606;--hl:#f0b840;--hlx:#3b2208;--rd:#ff8f86;
+}
+/* celular e telas estreitas */
+@media (max-width:760px){html.n2-on .w{margin:calc(var(--n2-top-h,60px) + 4px) 8px 20px}}
+
+/* [B3] Botões na tonalidade do seu painel de ícones: marrom (padrão), verde (principal) e vermelho (excluir) */
+html.n2-on .btn,html.n2-on .chip{
+  color:#fbeed2;border:2px solid #3a1d08;border-radius:10px;text-shadow:0 1px 1px rgba(0,0,0,.55);
+  background:linear-gradient(#a2692f,#6b4020);                      /* marrom */
+  box-shadow:inset 0 1px 0 rgba(255,225,170,.45),inset 0 -3px 0 rgba(0,0,0,.28),0 3px 6px rgba(0,0,0,.45);
+}
+html.n2-on .btn:not(.s):not(.d):not(.o),html.n2-on .chip.on{      /* verde: ação principal e categoria escolhida */
+  background:linear-gradient(#3f9163,#215a3b);border-color:#0f301f;
+  box-shadow:inset 0 1px 0 rgba(200,255,220,.4),inset 0 -3px 0 rgba(0,0,0,.28),0 3px 6px rgba(0,0,0,.45);
+}
+html.n2-on .btn.d,html.n2-on .btn.o{                              /* vermelho: excluir */
+  background:linear-gradient(#cf3d3f,#8a1d21);border-color:#4a0b0e;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,200,200,.4),inset 0 -3px 0 rgba(0,0,0,.28),0 3px 6px rgba(0,0,0,.45);
+}
+html.n2-on .btn:hover,html.n2-on .chip:hover{filter:brightness(1.12)}
+html.n2-on .btn:active,html.n2-on .chip:active{transform:translateY(1px);filter:brightness(.95)}
+html.n2-on .btn:disabled{filter:grayscale(.5)}
+/* campos, cards e avaliação no painel escuro */
+html.n2-on input,html.n2-on select,html.n2-on textarea{background:rgba(0,0,0,.28);color:var(--tx);border-color:var(--bd)}
+html.n2-on ::placeholder{color:rgba(251,238,210,.5)}
+html.n2-on select option{background:#2a1608;color:#fbeed2}
+html.n2-on input:focus,html.n2-on select:focus,html.n2-on textarea:focus{border-color:#f0b840;outline:none}
+html.n2-on .item{box-shadow:0 2px 10px rgba(0,0,0,.3)}
+html.n2-on .item:hover{background:rgba(255,240,215,.14)}
+html.n2-on .av-btn,html.n2-on .av-coracao{color:#fff}
+html.n2-on .av-otimo{color:#6ea8fd}html.n2-on .av-gostei{color:#5fd38d}html.n2-on .av-nao{color:#ff9aa5}
+html.n2-on .av-dlg{background:#2b190b;color:#fbeed2}
+html.n2-on .colar{background:rgba(0,0,0,.2)}
+
+/* ===== COLAR RECEITA (caixinha de colar a receita) ===== */
+.colar{border:1px dashed var(--bd,#ccc);border-radius:8px;padding:12px 14px;margin:14px 0;background:var(--card,#fff)}
+.colar summary{cursor:pointer;font-weight:bold}
+.colar textarea{min-height:160px;margin-top:6px}
+.colar .ok{color:var(--ac,#2a7f5f);margin-top:8px}
+
+/* [C] Camada do cenário: fica ATRÁS de tudo e não pega clique */
+#n2-bg{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  background-color:#582d00;                        /* cor do rejunte entre os filetes */
+  background-image:var(--n2-tile);                 /* o JS monta o "tijolinho" com o filete.png */
+  background-size:calc(400px*var(--n2-s)) calc(168px*var(--n2-s));   /* 1 filete = 400x84; o bloco tem 2 fileiras */
+  background-repeat:repeat;background-position:0 0;
+}
+/* faixa escura do menu (à esquerda). Muda a largura em --n2-menu-w se o menu for diferente */
+#n2-menu{
+  position:absolute;left:0;top:0;bottom:0;
+  width:calc(var(--n2-menu-w)*var(--n2-s));
+  background:rgba(25,10,0,.42);
+  box-shadow:inset -10px 0 18px -8px rgba(0,0,0,.55);
+}
+/* palco: tem o tamanho do layout (1920x1080) e é encolhido/esticado pela escala.
+   Fica grudado no canto de baixo à direita (a árvore fica sempre colada à direita). */
+#n2-stage{
+  position:absolute;right:0;bottom:0;width:1920px;height:1080px;
+  transform-origin:100% 100%;transform:scale(var(--n2-s));
+}
+#n2-stage>*{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+#n2-stage img{width:100%;height:100%}
+
+/* [D] Janela: a ordem das camadas é  céu -> pinheiros -> neve -> pisca-pisca -> janela.png */
+#n2-janela>*{position:absolute;left:0;top:0;width:774px;height:640px}
+#n2-ceu,#n2-pinho{
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+/* a mudança de cor dia/noite é lenta (o JS troca a cor a cada 20 s e isto suaviza) */
+#n2-ceu,#n2-pinho{transition:background-color 20s linear}
+#n2-neve{
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;      /* a neve só aparece dentro do vidro */
+}
+#n2-pisca{opacity:0;transition:opacity 4s ease}              /* liga às 17:00 */
+#n2-pisca.on{opacity:1}
+
+/* [E] Calendário: número do dia, grande, no meio da folha (só em dezembro) */
+#n2-cal-dia{
+  position:absolute;left:16px;top:104px;width:226px;height:190px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--n2-fonte,'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',serif);
+  font-weight:800;font-size:136px;line-height:1;letter-spacing:-4px;
+  color:#a3201f;text-shadow:0 2px 0 rgba(255,255,255,.55),0 3px 6px rgba(80,30,10,.28);
+  pointer-events:none;
+}
+
+/* [F] Festão + pisca-pisca no topo (só em cima). Fica acima do cabeçalho (z-index 31). */
+#n2-top{position:fixed;left:0;right:0;top:0;height:96px;z-index:31;pointer-events:none;overflow:hidden}
+#n2-top .n2-fest{position:absolute;left:0;top:0;width:100%;background-repeat:repeat-x;background-position:0 0;filter:drop-shadow(0 6px 5px rgba(0,0,0,.5))}
+/* lâmpadas do fio de luz: soquete verde-escuro + bulbo com brilho na cor de cada uma (--lz) */
+.n2-b{position:absolute;width:12px;height:22px;transform-origin:50% 0;animation:n2-pisca 1.5s ease-in-out infinite}
+.n2-b .s{position:absolute;left:3px;top:0;width:6px;height:6px;background:linear-gradient(90deg,#0d2a12,#2a6a35,#0d2a12);border-radius:1px 1px 2px 2px;display:block}
+.n2-b .v{position:absolute;left:1px;top:5px;width:10px;height:15px;display:block;border-radius:45% 45% 50% 50%/30% 30% 70% 70%;
+  background:radial-gradient(circle at 38% 30%,#fff 0,#fff 8%,var(--lz) 38%,var(--lz) 100%);
+  box-shadow:0 0 6px 2px var(--lz),0 0 16px 6px var(--lz)}
+.n2-b1{animation-delay:-.5s}
+.n2-b2{animation-delay:-1s}
+@keyframes n2-pisca{0%,100%{opacity:1}50%{opacity:.28}}
+
+/* [G] Quem prefere menos movimento: sem piscar e sem neve em movimento */
+/* [J] Papai Noel se balançando na cadeira. Gira em volta da base da cadeira (transform-origin).
+   Para balançar mais: aumente os graus em rotate(). Para ir mais devagar: aumente os 4.5s. */
+#n2-papai_noel{transform-origin:50% 94%;animation:n2-balanca 4.5s ease-in-out infinite}
+@keyframes n2-balanca{
+  0%,100%{transform:rotate(-3.2deg) translateX(-3px)}
+  50%{transform:rotate(3.2deg) translateX(3px)}
+}
+/* Se o Windows/celular estiver com "reduzir animações" ligado, as luzes param, mas o Papai Noel continua
+   se balançando, só que bem mais de leve. Para ele parar de vez nesse caso, troque a linha do .n2-papai_noel por: animation:none */
+@media (prefers-reduced-motion:reduce){
+  .n2-b{animation:none}
+  #n2-papai_noel{animation:n2-balanca-leve 6s ease-in-out infinite}
+}
+@keyframes n2-balanca-leve{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+
+/* [H] Telas pequenas: sem a faixa do menu */
+@media (max-width:800px){#n2-menu{display:none}}
+
+/* [I] Impressão: sem cenário, sem festão e sem painel (a receita sai limpa no papel) */
+@media print{
+  #n2-bg,#n2-top{display:none !important}
+  html.n2-on,html.n2-on body{background:#fff !important}
+  html.n2-on .w{margin:0 auto;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    color:#000;--tx:#000;--mut:#444;--card:#fff;--bd:#bbb;--ac:#1f6b3a;--hl:#f0b840;--hlx:#3b2208}
+  html.n2-on .av-print,html.n2-on .av-otimo{color:#000}html.n2-on .av-otimo{color:#0d6efd}html.n2-on .av-gostei{color:#198754}html.n2-on .av-nao{color:#dc3545}
+}
