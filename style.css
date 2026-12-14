@@ -238,8 +238,9 @@ html.n2-on .colar{background:rgba(0,0,0,.2)}
 #n2-pisca{opacity:0;transition:opacity 4s ease}              /* liga às 17:00 */
 #n2-pisca.on{opacity:1}
 /* os dois conjuntos de luzinhas se alternam suavemente. Mais devagar: aumente os 3.6s */
-#n2-pisca>img{position:absolute;left:0;top:0;width:100%;height:100%;animation:n2-luz 3.6s ease-in-out infinite}
-#n2-pisca>img+img{animation-delay:-1.8s}
+#n2-pisca>img{position:absolute;left:0;top:0;width:100%;height:100%}
+#n2-pisca.suave>img{animation:n2-luz 3.6s ease-in-out infinite}
+#n2-pisca.suave>img+img{animation-delay:-1.8s}
 @keyframes n2-luz{0%,100%{opacity:1}50%{opacity:.15}}
 
 /* [E] Calendário: número do dia, grande, no meio da folha (só em dezembro) */
@@ -276,7 +277,7 @@ html.n2-on .colar{background:rgba(0,0,0,.2)}
 /* Se o Windows/celular estiver com "reduzir animações" ligado, as luzes param, mas o Papai Noel continua
    se balançando, só que bem mais de leve. Para ele parar de vez nesse caso, troque a linha do .n2-papai_noel por: animation:none */
 @media (prefers-reduced-motion:reduce){
-  .n2-b,#n2-pisca>img{animation:none}
+  .n2-b,#n2-pisca.suave>img{animation:none}
   #n2-papai_noel{animation:n2-balanca-leve 6s ease-in-out infinite}
 }
 @keyframes n2-balanca-leve{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}

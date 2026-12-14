@@ -411,6 +411,7 @@ var COR={ dia:{ceu:'#a4c1c7',pinho:'#496b73'},      /* 06:00 às 17:00 */
           noite:{ceu:'#2a2c41',pinho:'#080b1d'} };  /* 17:00 às 06:00 */
 var AMANHECE=[5,6];                            /* transição da noite p/ o dia: das 05:00 às 06:00 */
 var ANOITECE=[16,17];                          /* transição do dia p/ a noite: das 16:00 às 17:00 */
+var PISCA_SUAVE=false;                         /* true = pisca-pisca da janela mais calmo (em vez do seu .webp) */
 var LUZ_LIGA=17, LUZ_DESLIGA=6;                /* pisca-pisca da janela: liga 17:00, apaga 06:00 */
 var VIDRO={x0:179,y0:99,x1:593,y1:553};        /* área do vidro dentro da janela.png (onde cai a neve) */
 var FLOCOS=85;                                 /* quantidade de bolinhas de neve */
@@ -500,9 +501,13 @@ function montar(){
   els.pinho=mk('div','n2-pinho',jn);maskUrl(els.pinho,'pinheiros.png');
   els.neve=mk('canvas','n2-neve',jn);els.neve.width=JANELA.w*2;els.neve.height=JANELA.h*2;maskUrl(els.neve,'janela_vidro.png');
   els.neve.style.width=JANELA.w+'px';els.neve.style.height=JANELA.h+'px';
-  /* pisca-pisca da janela: dois conjuntos de luzinhas que se alternam devagar (o .webp original trocava a cada 60 ms e parecia um flash) */
+  /* pisca-pisca da janela: usa o SEU piscapisca.webp animado. Aparece às 17h e some às 6h (LUZ_LIGA / LUZ_DESLIGA lá em cima).
+     PISCA_SUAVE=true troca o seu .webp por uma versão que alterna devagar (mais calma, sem a troca rápida).
+     Se o .webp não carregar, entra automaticamente a versão suave no lugar. */
   var pk=mk('div','n2-pisca',jn);els.pisca=pk;
-  ['a','b'].forEach(function(n){var q=mk('img','n2-pisca-'+n,pk);q.alt='';q.draggable=false;q.src=BASE+'piscapisca_'+n+'.png'});
+  function piscaSuave(){pk.innerHTML='';['a','b'].forEach(function(n){var q=mk('img','n2-pisca-'+n,pk);q.alt='';q.draggable=false;q.src=BASE+'piscapisca_'+n+'.png'});pk.classList.add('suave')}
+  if(PISCA_SUAVE)piscaSuave();
+  else{var pw=mk('img','n2-pisca-webp',pk);pw.alt='';pw.draggable=false;pw.onerror=piscaSuave;pw.src=BASE+'piscapisca.webp'}
   var jj=mk('img','n2-janela-img',jn);jj.alt='';jj.draggable=false;jj.src=BASE+'janela.png';
 
   els.top=mk('div','n2-top',document.body);
