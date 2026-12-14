@@ -500,7 +500,9 @@ function montar(){
   els.pinho=mk('div','n2-pinho',jn);maskUrl(els.pinho,'pinheiros.png');
   els.neve=mk('canvas','n2-neve',jn);els.neve.width=JANELA.w*2;els.neve.height=JANELA.h*2;maskUrl(els.neve,'janela_vidro.png');
   els.neve.style.width=JANELA.w+'px';els.neve.style.height=JANELA.h+'px';
-  var pk=mk('img','n2-pisca',jn);pk.alt='';pk.draggable=false;pk.src=BASE+'piscapisca.webp';els.pisca=pk;
+  /* pisca-pisca da janela: dois conjuntos de luzinhas que se alternam devagar (o .webp original trocava a cada 60 ms e parecia um flash) */
+  var pk=mk('div','n2-pisca',jn);els.pisca=pk;
+  ['a','b'].forEach(function(n){var q=mk('img','n2-pisca-'+n,pk);q.alt='';q.draggable=false;q.src=BASE+'piscapisca_'+n+'.png'});
   var jj=mk('img','n2-janela-img',jn);jj.alt='';jj.draggable=false;jj.src=BASE+'janela.png';
 
   els.top=mk('div','n2-top',document.body);
@@ -522,13 +524,33 @@ function tijolinho(){
 }
 
 /* escala do cenário conforme a tela */
+var MOB={papai_noel:[955,520,520,569],rena:[1235,858,360,240]};   /* posições no CELULAR: Papai Noel e rena encostados na árvore */
 function escala(){
-  var vw=innerWidth,vh=innerHeight;
-  var s=(vw<vh)?vh/1080:Math.min(vh/1080,vw/1555);
+  var vw=innerWidth,vh=innerHeight,cel=vw<=760;
+  /* celular: cenário bem menor (a árvore ocupa só uns 45% da largura); PC: como antes */
+  var s=cel?Math.min(vh/1080,vw/1020):((vw<vh)?vh/1080:Math.min(vh/1080,vw/1555));
   document.documentElement.style.setProperty('--n2-s',s.toFixed(4));
   var visEsq=1920-vw/s;                          /* o que fica à esquerda disto, não cabe na tela */
-  [els.presentes,els.mesa,els.boneco,els.cal,els.janela].forEach(function(e){
+  document.documentElement.classList.toggle('n2-cel',cel);
+  ITENS.forEach(function(it){                    /* devolve cada item à posição do PC (ou do celular) */
+    var e=els[it[0]];if(!e)return;var m=cel&&MOB[it[0]],r=m||[it[2],it[3],it[4],it[5]];
+    box(e,r[0],r[1],r[2],r[3]);
+  });
+  if(cel){                                       /* celular: só árvore, poste, Papai Noel e rena */
+    [els.presentes,els.mesa,els.boneco,els.cal,els.guirlanda].forEach(function(e){if(e)e.style.display='none'});
+    ['papai_noel','rena'].forEach(function(n){if(els[n])els[n].style.display=''});
+    /* janela (com pinheiros, neve e pisca-pisca) acima do Papai Noel, menorzinha: x, y e tamanho (0.72 = 72%) */
+    box(els.janela,906,39,JANELA.w,JANELA.h);els.janela.style.transformOrigin='0 0';els.janela.style.transform='scale(.72)';els.janela.style.display='';
+    return;
+  }
+  box(els.janela,JANELA.x,JANELA.y,JANELA.w,JANELA.h);els.janela.style.transform='';
+  [els.presentes,els.mesa,els.boneco,els.cal,els.janela,els.guirlanda].forEach(function(e){
     if(!e)return;var x=parseFloat(e.style.left);e.style.display=(x>=visEsq-2)?'':'none';
+  });
+  /* Papai Noel e rena andam juntos: se faltar um pouquinho de tela à esquerda eles deslizam para a direita; se faltar muito, somem os dois */
+  var cabe=visEsq<=90,dx=cabe?Math.max(0,visEsq+4):0;
+  [els.papai_noel,els.rena].forEach(function(e){
+    if(!e)return;e.style.display=cabe?'':'none';e.style.left=(parseFloat(e.style.left)+dx)+'px';
   });
   if(els.cal)els.cal.style.display=(els.cal.style.display==='none'||agora().mes!==12)?'none':'';
 }
