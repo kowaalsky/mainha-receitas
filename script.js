@@ -414,6 +414,7 @@ var ANOITECE=[16,17];                          /* transição do dia p/ a noite:
 var PISCA_SUAVE=false;                         /* true = pisca-pisca da janela mais calmo (em vez do seu .webp) */
 var LUZ_LIGA=17, LUZ_DESLIGA=6;                /* pisca-pisca da janela: liga 17:00, apaga 06:00 */
 var VIDRO={x0:179,y0:99,x1:593,y1:553};        /* área do vidro dentro da janela.png (onde cai a neve) */
+var NEVE=true;                                 /* false = sem neve na janela (serve para testar se é ela que pisca) */
 var FLOCOS=85;                                 /* quantidade de bolinhas de neve */
 var CORES_LUZ=['#ffd54a','#ff5252','#58c46a','#4aa8ff','#ff9a2e'];
 
@@ -499,7 +500,7 @@ function montar(){
   var jn=mk('div','n2-janela',st);box(jn,JANELA.x,JANELA.y,JANELA.w,JANELA.h,7);els.janela=jn;jn.dataset.ess='0';
   els.ceu=mk('div','n2-ceu',jn);maskUrl(els.ceu,'janela_vidro.png');
   els.pinho=mk('div','n2-pinho',jn);maskUrl(els.pinho,'pinheiros.png');
-  els.neve=mk('canvas','n2-neve',jn);els.neve.width=JANELA.w*2;els.neve.height=JANELA.h*2;maskUrl(els.neve,'janela_vidro.png');
+  els.neve=mk('canvas','n2-neve',jn);els.neve.width=JANELA.w*2;els.neve.height=JANELA.h*2;   /* a máscara do vidro é aplicada dentro do próprio canvas (ver neve()), não por CSS: evita piscadas */
   els.neve.style.width=JANELA.w+'px';els.neve.style.height=JANELA.h+'px';
   /* pisca-pisca da janela: usa o SEU piscapisca.webp animado. Aparece às 17h e some às 6h (LUZ_LIGA / LUZ_DESLIGA lá em cima).
      PISCA_SUAVE=true troca o seu .webp por uma versão que alterna devagar (mais calma, sem a troca rápida).
@@ -598,23 +599,29 @@ function festao(){
 /* neve (bolinhas brancas, o tempo todo) — só aparece dentro do vidro por causa da máscara */
 var neveLoop=null;
 function neve(){
-  var cv=els.neve,ctx=cv.getContext('2d'),S=2,fl=[],gw=VIDRO.x1-VIDRO.x0,gh=VIDRO.y1-VIDRO.y0;
+  var cv=els.neve;if(!NEVE){cv.style.display='none';return}
+  var ctx=cv.getContext('2d'),S=2,fl=[],gw=VIDRO.x1-VIDRO.x0,gh=VIDRO.y1-VIDRO.y0;
+  var vidro=new Image(),vok=false;vidro.onload=function(){vok=true;desenha()};vidro.src=BASE+'janela_vidro.png';
   for(var i=0;i<FLOCOS;i++)fl.push({x:VIDRO.x0+Math.random()*gw,y:VIDRO.y0+Math.random()*gh,r:1.1+Math.random()*2.4,v:16+Math.random()*34,a:Math.random()*6.28,w:.5+Math.random()*1,d:6+Math.random()*14,o:.65+Math.random()*.35});
   function desenha(){
-    ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#fff';
+    if(!vok)return;                               /* só desenha depois de carregar o vidro, para a neve nunca aparecer fora dele */
+    ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#fff';
     for(var i=0;i<fl.length;i++){var f=fl[i];ctx.globalAlpha=f.o;ctx.beginPath();ctx.arc(f.x*S,f.y*S,f.r*S,0,6.2832);ctx.fill()}
     ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='destination-in';ctx.drawImage(vidro,0,0,cv.width,cv.height);   /* recorta no formato do vidro */
+    ctx.globalCompositeOperation='source-over';
   }
   desenha();if(reduzido)return;
-  var ult=0;
+  var ult=0,ultDes=0;
   function quadro(t){
+    neveLoop=requestAnimationFrame(quadro);
     var dt=Math.min(.05,(t-ult)/1000||0);ult=t;
     for(var i=0;i<fl.length;i++){
       var f=fl[i];f.y+=f.v*dt;f.a+=f.w*dt;f.x+=Math.sin(f.a)*f.d*dt;
       if(f.y>VIDRO.y1+f.r){f.y=VIDRO.y0-f.r;f.x=VIDRO.x0+Math.random()*gw}
       if(f.x<VIDRO.x0-4)f.x=VIDRO.x1+3;if(f.x>VIDRO.x1+4)f.x=VIDRO.x0-3;
     }
-    desenha();neveLoop=requestAnimationFrame(quadro);
+    if(t-ultDes>=32){ultDes=t;desenha()}          /* desenha no máx. 30 vezes por segundo (mais leve, a neve cai devagar mesmo) */
   }
   neveLoop=requestAnimationFrame(quadro);
 }
