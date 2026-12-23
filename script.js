@@ -626,9 +626,106 @@ function neve(){
   neveLoop=requestAnimationFrame(quadro);
 }
 
+/* ---------------- música de Natal + luzes no ritmo ----------------
+   Ao abrir o site (no período do tema) toca o MUSICA_ARQUIVO (fica na raiz do site, junto do index.html).
+   Enquanto toca, aparecem luzinhas espalhadas pela tela e as lâmpadas do festão piscam no ritmo (graves, médios e agudos).
+   Quando a música acaba, as luzinhas somem e fica só o pisca-pisca clássico do festão.
+   Obs.: o navegador só deixa tocar som depois que a pessoa mexe na página (clica, toca ou digita). Se ele bloquear o
+   início automático, a música começa no primeiro toque/tecla (por exemplo, ao clicar na senha). */
+var MUSICA_ARQUIVO='mchris.mp3', MUSICA_VOLUME=.85, MUSICA_LUZES=46;
+var TR=[0,0,0];var MUSICA_AJ={r1:1.4,r2:1.3,ref:130,dec:.80,med:.98,piso:.00002};   /* sensibilidade: r1/r2 maiores = só as batidas mais fortes; ref = tempo mínimo (ms) entre duas piscadas */
+function musica(){
+  if(!ativo())return;
+  var au=new Audio(MUSICA_ARQUIVO);au.preload='auto';au.volume=MUSICA_VOLUME;
+  var html=document.documentElement,usado=false,fim_=false,ctx=null,an=null,dados=null,raf=0,fake=0,camada=null,btn=null,luzes=[],avgE=[0,0,0],eAnt=[0,0,0],pulso=[0,0,0],ultB=[0,0,0];
+  var esperando=['pointerdown','keydown','touchstart'];
+  function tirarEspera(){esperando.forEach(function(ev){removeEventListener(ev,tentar,true)})}
+  function tentar(){
+    if(usado||fim_)return;
+    var pr;try{pr=au.play()}catch(e){return}
+    if(pr&&pr.then)pr.then(comecou,function(){/* bloqueado: espera o próximo toque */});
+    else comecou();
+  }
+  function comecou(){
+    if(usado)return;usado=true;tirarEspera();
+    criarLuzes();criarBotao();html.classList.add('n2-festa');
+    var AC=window.AudioContext||window.webkitAudioContext,ligou=false;
+    try{
+      ctx=new AC();
+      ctx.resume().then(function(){
+        if(ctx.state==='running'&&!fim_){
+          var src=ctx.createMediaElementSource(au);an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;
+          src.connect(an);an.connect(ctx.destination);dados=new Float32Array(an.frequencyBinCount);ligou=true;
+        }
+        window.natal2.aj=MUSICA_AJ;window.natal2.au=au;window.natal2.tr=TR;window.natal2.modo=ligou?'analisador':'ritmo-fixo';if(!ligou)ritmoFalso();
+        loop();
+      },function(){ritmoFalso();loop()});
+    }catch(e){ritmoFalso();loop()}
+  }
+  /* se não der para "ouvir" a música, as luzes piscam num ritmo fixo de festa (≈ 110 batidas por minuto) */
+  var fakeP=[0,0,0];
+  function ritmoFalso(){var t0=performance.now();fake=setInterval(function(){var b=((performance.now()-t0)/545)%4;fakeP=[b%1<.25?1:0,(b+.5)%1<.2?.9:0,Math.random()<.3?1:0]},40)}
+  function criarLuzes(){
+    camada=document.createElement('div');camada.id='n2-festa';document.body.appendChild(camada);
+    var vw=innerWidth,vh=innerHeight,w=document.querySelector('.w'),R=w?w.getBoundingClientRect():{left:vw,right:vw,top:vh,bottom:vh};
+    var topo=(parseFloat(getComputedStyle(html).getPropertyValue('--n2-top-h'))||60)+10,n=vw>760?MUSICA_LUZES:Math.round(MUSICA_LUZES*.6),tentativas=0,pos=[];
+    while(pos.length<n&&tentativas<900){
+      tentativas++;var x=Math.random()*(vw-14),y=topo+Math.random()*(vh-topo-14);
+      if(vw<=760){x=Math.random()<.5?-3+Math.random()*4:vw-9-Math.random()*4}            /* celular: só nas margens, para não cobrir o texto */
+      else if(x>R.left-12&&x<R.right+12&&y>R.top-12&&y<R.bottom+12)continue;           /* PC: nunca por cima do painel */
+      var perto=pos.some(function(q){return Math.abs(q[0]-x)<34&&Math.abs(q[1]-y)<34});if(perto)continue;
+      pos.push([x,y]);
+    }
+    var cores=CORES_LUZ.concat(['#ff7bb0','#ffffff']);
+    pos.forEach(function(q,i){
+      var d=document.createElement('i');d.className='n2-fl';d.style.left=q[0]+'px';d.style.top=q[1]+'px';d.style.setProperty('--lz',cores[i%cores.length]);
+      camada.appendChild(d);luzes.push({el:d,banda:i%3,thr:.3+Math.random()*.6,nivel:0,fest:false});
+    });
+    /* as lâmpadas do festão também entram no ritmo enquanto a música toca */
+    document.querySelectorAll('#n2-top .n2-b').forEach(function(d,i){luzes.push({el:d,banda:i%3,thr:.3+Math.random()*.5,nivel:0,fest:true})});
+  }
+  function criarBotao(){
+    btn=document.createElement('button');btn.id='n2-som';btn.type='button';btn.textContent='♪ Parar música';
+    btn.onclick=function(){au.pause();fim()};document.body.appendChild(btn);
+  }
+  function loop(){
+    if(fim_)return;raf=requestAnimationFrame(loop);
+    var p=[0,0,0];
+    if(an){
+      an.getFloatFrequencyData(dados);
+      var f=[[1,6],[7,40],[41,160]],agora_=performance.now();          /* graves, médios, agudos */
+      for(var b=0;b<3;b++){
+        /* o analisador entrega decibéis; volto para volume "de verdade" e procuro SALTOS de volume na banda = batida/sino */
+        var e=0,n=f[b][1]-f[b][0]+1;for(var k=f[b][0];k<=f[b][1];k++)e+=Math.pow(10,dados[k]/20);e/=n;
+        var sobe=e/(eAnt[b]+1e-9);
+        if(e>MUSICA_AJ.piso&&e>avgE[b]*MUSICA_AJ.r1&&sobe>MUSICA_AJ.r2&&agora_-ultB[b]>MUSICA_AJ.ref){pulso[b]=1;ultB[b]=agora_;TR[b]++}
+        avgE[b]=avgE[b]*MUSICA_AJ.med+e*(1-MUSICA_AJ.med);eAnt[b]=e;pulso[b]*=MUSICA_AJ.dec;p[b]=pulso[b];
+      }
+    }else p=fakeP;
+    for(var i=0;i<luzes.length;i++){
+      var L=luzes[i],pb=p[L.banda];if(an&&L.vis!==TR[L.banda]){L.vis=TR[L.banda];L.on=Math.random()<.5}var alvo=(an?L.on:pb>L.thr)&&pb>.25?.5+.5*pb:0;
+      L.nivel=Math.max(L.nivel*.75,alvo);
+      L.el.style.opacity=(.14+.86*L.nivel).toFixed(2);
+    }
+  }
+  function fim(){
+    if(fim_)return;fim_=true;tirarEspera();cancelAnimationFrame(raf);clearInterval(fake);
+    if(camada){var c=camada;c.classList.add('sai');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c)},900)}    /* as luzinhas somem */
+    if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);
+    luzes.forEach(function(L){if(L.fest)L.el.style.opacity=''});                     /* festão volta ao pisca clássico */
+    html.classList.remove('n2-festa');
+    try{if(ctx)ctx.close()}catch(e){}
+  }
+  au.addEventListener('ended',fim);
+  au.addEventListener('error',function(){fim_=true;tirarEspera()});                  /* sem arquivo: fica tudo como era */
+  tentar();                                                                          /* tenta tocar já; se o navegador bloquear, espera o 1º toque */
+  if(!usado)esperando.forEach(function(ev){addEventListener(ev,tentar,true)});
+}
+
 /* ---------------- liga tudo ---------------- */
 function iniciar(){
   montar();
+  musica();
   setInterval(function(){cenario(false);dia();escala()},20000);   /* atualiza cor, pisca-pisca e dia */
   var tm;addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){escala();festao()},120)});
 }

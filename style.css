@@ -291,3 +291,19 @@ html.n2-on .colar{background:rgba(0,0,0,.2)}
     color:#000;--tx:#000;--mut:#444;--card:#fff;--bd:#bbb;--ac:#1f6b3a;--hl:#f0b840;--hlx:#3b2208}
   html.n2-on .av-print,html.n2-on .av-otimo{color:#000}html.n2-on .av-otimo{color:#0d6efd}html.n2-on .av-gostei{color:#198754}html.n2-on .av-nao{color:#dc3545}
 }
+
+
+/* ===== MÚSICA DE NATAL: luzinhas espalhadas que piscam no ritmo (só aparecem enquanto a música toca) ===== */
+#n2-festa{position:fixed;inset:0;pointer-events:none;z-index:29;transition:opacity .8s ease}
+#n2-festa.sai{opacity:0}
+.n2-fl{position:absolute;display:block;width:12px;height:12px;border-radius:50%;opacity:.14;will-change:opacity;
+  background:radial-gradient(circle at 38% 32%,#fff 0,#fff 14%,var(--lz) 48%,var(--lz) 100%);
+  box-shadow:0 0 8px 3px var(--lz),0 0 22px 9px var(--lz)}
+/* enquanto a música toca, o JS comanda as lâmpadas do festão (a animação de CSS para) */
+html.n2-festa .n2-b{animation:none}
+/* botão para parar a música */
+#n2-som{position:fixed;left:12px;bottom:12px;z-index:40;font:inherit;font-size:14px;cursor:pointer;color:#fbeed2;
+  background:linear-gradient(#a2692f,#6b4020);border:2px solid #3a1d08;border-radius:999px;padding:7px 14px;
+  box-shadow:inset 0 1px 0 rgba(255,225,170,.45),0 3px 8px rgba(0,0,0,.5);text-shadow:0 1px 1px rgba(0,0,0,.55)}
+#n2-som:hover{filter:brightness(1.12)}
+@media print{#n2-festa,#n2-som{display:none !important}}
