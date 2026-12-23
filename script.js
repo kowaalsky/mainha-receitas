@@ -92,6 +92,7 @@ function telaLogin(msg){
       if(!r.ok)throw new Error(j.erro||"Não foi possível entrar.");
       token=j.token;try{sessionStorage.setItem("rm_token",token)}catch(e){}
       await carregar();route();
+      try{window.natal2&&window.natal2.tocar&&window.natal2.tocar()}catch(e){}
     }catch(e){b.disabled=false;$("#e").textContent=e.message||"Erro ao entrar."}
   };
   $("#go").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()};
@@ -725,7 +726,8 @@ function musica(){
 /* ---------------- liga tudo ---------------- */
 function iniciar(){
   montar();
-  musica();
+  var tocou=false;window.natal2.tocar=function(){if(tocou)return;tocou=true;musica()};   /* a música só começa DEPOIS do login */
+  try{if(sessionStorage.getItem('rm_token'))window.natal2.tocar()}catch(e){}
   setInterval(function(){cenario(false);dia();escala()},20000);   /* atualiza cor, pisca-pisca e dia */
   var tm;addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){escala();festao()},120)});
 }
